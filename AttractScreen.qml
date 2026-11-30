@@ -155,7 +155,6 @@ Item {
         y: 832 * attract.u
         width: attract.width - x + 80 * attract.u
         height: attract.height - y + 80 * attract.u
-        radius: 36 * attract.u
         color: "#000000"
     }
     Rectangle {
@@ -163,7 +162,6 @@ Item {
         y: 678 * attract.u
         width: attract.width - x + 80 * attract.u
         height: attract.height - y + 80 * attract.u
-        radius: 36 * attract.u
         color: "#000000"
     }
 
