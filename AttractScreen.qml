@@ -1,4 +1,4 @@
-import QtQuick 2.8
+import QtQuick 2.12
 import "config.js" as Config
 import "style.js" as S
 
