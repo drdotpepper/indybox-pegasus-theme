@@ -145,72 +145,75 @@ Item {
     }
 
     // ---- made by + QR (bottom right) ----
+
+    // ---- made by + QR (bottom right): a stepped black plate bleeding off the corner,
+    // every edge padded by the same `pad`; sizes come from the content ----
+    readonly property real pad: 40 * u
+    readonly property real qrSize: 266 * u
+    readonly property real blockX: width - 2 * pad - qrSize          // left edge of the QR block
+    readonly property real blockY: height - 2 * pad - qrSize         // top edge of the QR block
+    readonly property real textW: 232 * u
+    readonly property real lowerX: blockX - textW - 2 * pad          // left edge of the "made by" block
+    readonly property real lowerY: height - 2 * pad - madeBy.height  // top edge of the "made by" block
     readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr")) || "assets/qr-placeholder.png"
     readonly property string devName: showGame && showGame.developer ? S.upper(S.cleanDev(showGame.developer)) : ""
 
-    // stepped plate that bleeds off the bottom-right corner: a lower part under "made by"
-    // and a taller part under the QR (plain rectangles pushed past the screen edge)
     Rectangle {
-        x: 1142 * attract.u
-        y: 832 * attract.u
+        x: attract.lowerX
+        y: attract.lowerY
         width: attract.width - x + 80 * attract.u
         height: attract.height - y + 80 * attract.u
         color: "#000000"
     }
     Rectangle {
-        x: 1470 * attract.u
-        y: 678 * attract.u
+        x: attract.blockX
+        y: attract.blockY
         width: attract.width - x + 80 * attract.u
         height: attract.height - y + 80 * attract.u
         color: "#000000"
     }
 
-    // "made by" sits centred in the lower block (48 design units of padding each side)
-    Item {
-        x: 1142 * attract.u
-        y: 832 * attract.u
-        width: 328 * attract.u
-        height: (attract.height / attract.u - 832) * attract.u
+    Column {
+        id: madeBy
         visible: attract.devName !== ""
-        Column {
-            anchors.centerIn: parent
-            width: 232 * attract.u
-            spacing: 6 * attract.u
-            Text {
-                text: "MADE BY"
-                color: S.muted
-                font.family: attract.fonts.pixel
-                font.pixelSize: 24 * attract.u
-                font.letterSpacing: 1 * attract.u
-            }
-            Text {
-                width: parent.width
-                text: attract.devName
-                color: S.fg
-                font.family: attract.fonts.display
-                font.italic: true
-                font.pixelSize: 38 * attract.u
-                fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: 20 * attract.u
-                elide: Text.ElideRight
-            }
-            Text {
-                width: parent.width
-                text: S.extra(attract.showGame, "url")
-                visible: text !== ""
-                color: S.muted
-                font.family: attract.fonts.pixel
-                font.pixelSize: 20 * attract.u
-                elide: Text.ElideRight
-            }
+        x: attract.lowerX + attract.pad
+        y: attract.height - attract.pad - height
+        width: attract.textW
+        spacing: 6 * attract.u
+        Text {
+            text: "MADE BY"
+            color: S.muted
+            font.family: attract.fonts.pixel
+            font.pixelSize: 24 * attract.u
+            font.letterSpacing: 1 * attract.u
+        }
+        Text {
+            width: parent.width
+            text: attract.devName
+            color: S.fg
+            font.family: attract.fonts.display
+            font.italic: true
+            font.pixelSize: 38 * attract.u
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 20 * attract.u
+            elide: Text.ElideRight
+        }
+        Text {
+            width: parent.width
+            text: S.extra(attract.showGame, "url")
+            visible: text !== ""
+            color: S.muted
+            font.family: attract.fonts.pixel
+            font.pixelSize: 20 * attract.u
+            elide: Text.ElideRight
         }
     }
     Rectangle {
         visible: attract.qrSrc !== ""
-        x: 1470 * attract.u + (attract.width - 1470 * attract.u - width) / 2
-        y: 678 * attract.u + (attract.height - 678 * attract.u - height) / 2
-        width: 266 * attract.u
-        height: 266 * attract.u
+        x: attract.blockX + attract.pad
+        y: attract.blockY + attract.pad
+        width: attract.qrSize
+        height: attract.qrSize
         color: "#ffffff"
         Image {
             anchors.fill: parent
@@ -225,7 +228,7 @@ Item {
     Text {
         id: prompt
         x: 196 * attract.u
-        y: attract.height - (attract.height - 832 * attract.u) / 2 - height / 2
+        y: attract.height - attract.pad - madeBy.height / 2 - height / 2
         text: "FREE PLAY  -  PUSH ANY BUTTON"
         color: S.fg
         font.family: attract.fonts.pixel
