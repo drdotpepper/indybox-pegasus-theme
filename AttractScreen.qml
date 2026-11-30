@@ -148,36 +148,25 @@ Item {
     readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr")) || "assets/qr-placeholder.png"
     readonly property string devName: showGame && showGame.developer ? S.upper(S.cleanDev(showGame.developer)) : ""
 
-    // stepped plate that bleeds off the bottom-right corner: lower part under "made by",
-    // taller part under the QR, with a rounded notch where they meet
-    Canvas {
-        id: plate
-        anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
-        property real k: attract.u
-        onKChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d"), s = attract.u;
-            var W = width, H = height;
-            var L = 1142 * s, N = 1470 * s, lowTop = 832 * s, upTop = 678 * s, R = 36 * s;
-            ctx.clearRect(0, 0, W, H);
-            ctx.fillStyle = Qt.rgba(0, 0, 0, 0.9);
-            ctx.beginPath();
-            ctx.moveTo(L, H);
-            ctx.lineTo(L, lowTop + R);
-            ctx.arcTo(L, lowTop, L + R, lowTop, R);
-            ctx.lineTo(N - R, lowTop);
-            ctx.arcTo(N, lowTop, N, lowTop - R, R);
-            ctx.lineTo(N, upTop + R);
-            ctx.arcTo(N, upTop, N + R, upTop, R);
-            ctx.lineTo(W, upTop);
-            ctx.lineTo(W, H);
-            ctx.closePath();
-            ctx.fill();
-        }
+    // stepped plate that bleeds off the bottom-right corner: a lower part under "made by"
+    // and a taller part under the QR (plain rectangles pushed past the screen edge)
+    Rectangle {
+        x: 1142 * attract.u
+        y: 832 * attract.u
+        width: attract.width - x + 80 * attract.u
+        height: attract.height - y + 80 * attract.u
+        radius: 36 * attract.u
+        color: "#000000"
     }
+    Rectangle {
+        x: 1470 * attract.u
+        y: 678 * attract.u
+        width: attract.width - x + 80 * attract.u
+        height: attract.height - y + 80 * attract.u
+        radius: 36 * attract.u
+        color: "#000000"
+    }
+
     Column {
         visible: attract.devName !== ""
         x: 1197 * attract.u
