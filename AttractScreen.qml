@@ -18,7 +18,7 @@ Item {
 
     // month name, refreshed every time the screen wakes into idle
     property string month: ""
-    onActiveChanged: if (active) month = S.upper(Qt.formatDate(new Date(), "MMMM"))
+    onActiveChanged: if (active) month = Qt.formatDate(new Date(), "MMMM")
 
     // two background layers that take turns being on screen
     property bool useA: true
@@ -30,7 +30,7 @@ Item {
         else              { attract.srcA = s; attract.useA = true;  zoomA.restart(); }
     }
     onShowGameChanged: swapBackground()
-    Component.onCompleted: { srcA = S.shot(showGame); month = S.upper(Qt.formatDate(new Date(), "MMMM")); zoomA.start(); }
+    Component.onCompleted: { srcA = S.shot(showGame); month = Qt.formatDate(new Date(), "MMMM"); zoomA.start(); }
 
     readonly property int slide: Math.max(2, Config.cycleSeconds) * 1000
 
@@ -85,10 +85,11 @@ Item {
 
     // ---- brand (top left) ----
     Image {
-        x: 96 * attract.u
-        y: 64 * attract.u
-        width: 300 * attract.u
-        height: 48 * attract.u
+        id: logoImg
+        x: 196 * attract.u
+        y: 120 * attract.u
+        width: 283 * attract.u
+        height: 45 * attract.u
         source: "assets/indybox-logo.png"
         fillMode: Image.PreserveAspectFit
         horizontalAlignment: Image.AlignLeft
@@ -96,79 +97,44 @@ Item {
         mipmap: true
     }
     Text {
-        x: (96 + 300 + 24) * attract.u
-        y: 64 * attract.u
-        height: 48 * attract.u
+        x: logoImg.x + logoImg.width + 8 * attract.u
+        y: logoImg.y
+        height: logoImg.height
         verticalAlignment: Text.AlignVCenter
         text: "@" + S.upper(Config.venueName)
         color: S.fg
         font.family: attract.fonts.logo
-        font.pixelSize: 36 * attract.u
+        font.pixelSize: 56 * attract.u
     }
 
-    // ---- now showing this month (bottom left) ----
-    Item {
-        id: info
+    // ---- now showing this month (left) ----
+    Text {
+        id: kicker
         visible: attract.showGame !== null
-        x: 96 * attract.u
+        x: 196 * attract.u
+        y: 536 * attract.u
         width: 1000 * attract.u
-        anchors.bottom: prompt.top
-        anchors.bottomMargin: 56 * attract.u
-        height: 360 * attract.u
-
-        Text {
-            id: kicker
-            width: parent.width
-            text: "NOW SHOWING  -  " + attract.month
-            color: S.accent
-            font.family: attract.fonts.pixel
-            font.pixelSize: 40 * attract.u
-            font.letterSpacing: 2 * attract.u
-        }
-        Text {
-            id: ttl
-            y: kicker.height + 10 * attract.u
-            width: parent.width
-            height: 200 * attract.u
-            verticalAlignment: Text.AlignVCenter
-            text: S.upper(attract.showGame ? attract.showGame.title : "")
-            color: S.fg
-            font.family: attract.fonts.display
-            font.italic: true
-            font.pixelSize: 128 * attract.u
-            lineHeight: 0.95
-            wrapMode: Text.WordWrap
-            maximumLineCount: 2
-            fontSizeMode: Text.Fit
-            minimumPixelSize: 56 * attract.u
-        }
-        Text {
-            anchors.top: ttl.bottom
-            anchors.topMargin: 6 * attract.u
-            width: parent.width
-            text: attract.showGame && attract.showGame.developer ? ("by " + S.cleanDev(attract.showGame.developer)) : ""
-            color: S.fg
-            font.family: attract.fonts.text
-            font.pixelSize: 40 * attract.u
-            elide: Text.ElideRight
-        }
+        text: "Now Showing | " + attract.month
+        color: S.accent
+        font.family: attract.fonts.pixel
+        font.pixelSize: 56 * attract.u
     }
-
-    // progress dots, one per game
-    Row {
-        x: 96 * attract.u
-        anchors.bottom: info.top
-        anchors.bottomMargin: 18 * attract.u
-        spacing: 12 * attract.u
-        visible: attract.count > 1
-        Repeater {
-            model: attract.count
-            Rectangle {
-                width: 36 * attract.u
-                height: 6 * attract.u
-                color: index === attract.showIndex % attract.count ? S.accent : "#55ffffff"
-            }
-        }
+    Text {
+        id: ttl
+        visible: attract.showGame !== null
+        x: 196 * attract.u
+        y: 610 * attract.u
+        width: 1000 * attract.u
+        height: 140 * attract.u
+        verticalAlignment: Text.AlignVCenter
+        text: S.upper(attract.showGame ? attract.showGame.title : "")
+        color: S.fg
+        font.family: attract.fonts.display
+        font.italic: true
+        font.pixelSize: 115 * attract.u
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 56 * attract.u
+        elide: Text.ElideRight
     }
 
     Timer {
@@ -178,30 +144,71 @@ Item {
         onTriggered: attract.showIndex = (attract.showIndex + 1) % attract.count
     }
 
-    // ---- credits / QR zone (bottom right) ----
-    CreditsPanel {
-        anchors.right: parent.right
-        anchors.rightMargin: 96 * attract.u
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 60 * attract.u
-        fonts: attract.fonts
-        u: attract.u
-        wide: true
-        plate: false
-        game: attract.showGame
+    // ---- made by + QR (bottom right) ----
+    readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr"))
+    readonly property string devName: showGame && showGame.developer ? S.upper(S.cleanDev(showGame.developer)) : ""
+
+    Column {
+        visible: attract.devName !== ""
+        x: 1197 * attract.u
+        y: 870 * attract.u
+        width: 290 * attract.u
+        spacing: 4 * attract.u
+        Text {
+            text: "MADE BY"
+            color: S.muted
+            font.family: attract.fonts.pixel
+            font.pixelSize: 24 * attract.u
+            font.letterSpacing: 1 * attract.u
+        }
+        Text {
+            width: parent.width
+            text: attract.devName
+            color: S.fg
+            font.family: attract.fonts.display
+            font.italic: true
+            font.pixelSize: 38 * attract.u
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 20 * attract.u
+            elide: Text.ElideRight
+        }
+        Text {
+            width: parent.width
+            text: S.extra(attract.showGame, "url")
+            visible: text !== ""
+            color: S.muted
+            font.family: attract.fonts.pixel
+            font.pixelSize: 20 * attract.u
+            elide: Text.ElideRight
+        }
+    }
+    Rectangle {
+        visible: attract.qrSrc !== ""
+        x: 1508 * attract.u
+        y: 714 * attract.u
+        width: 266 * attract.u
+        height: 266 * attract.u
+        color: "#ffffff"
+        Image {
+            anchors.fill: parent
+            anchors.margins: 4 * attract.u
+            source: attract.qrSrc
+            fillMode: Image.PreserveAspectFit
+            smooth: false
+        }
     }
 
     // ---- blinking prompt ----
     Text {
         id: prompt
-        x: 96 * attract.u
+        x: 196 * attract.u
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 70 * attract.u
+        anchors.bottomMargin: 120 * attract.u
         text: "FREE PLAY  -  PUSH ANY BUTTON"
         color: S.fg
         font.family: attract.fonts.pixel
-        font.pixelSize: 44 * attract.u
-        font.letterSpacing: 2 * attract.u
+        font.pixelSize: 40 * attract.u
+        font.letterSpacing: 1.5 * attract.u
 
         SequentialAnimation on opacity {
             running: attract.active
