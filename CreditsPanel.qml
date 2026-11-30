@@ -13,6 +13,7 @@ Rectangle {
     property real u: 1
     property var game: null
     property bool wide: false
+    property bool plate: true      // false = no dark box behind it
 
     readonly property string qr: S.fileUrl(S.extra(game, "qr"))
     readonly property string url: S.extra(game, "url")
@@ -23,7 +24,7 @@ Rectangle {
     width: (wide ? 472 : 240) * u
     height: wide ? 148 * u : col.height + 44 * u
     radius: 0
-    color: Qt.rgba(0, 0, 0, 0.8)
+    color: plate ? Qt.rgba(0, 0, 0, 0.8) : "transparent"
     border.width: 0
     border.color: S.fg
 

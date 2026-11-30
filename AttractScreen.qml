@@ -187,6 +187,7 @@ Item {
         fonts: attract.fonts
         u: attract.u
         wide: true
+        plate: false
         game: attract.showGame
     }
 
