@@ -148,21 +148,41 @@ Item {
     readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr")) || "assets/qr-placeholder.png"
     readonly property string devName: showGame && showGame.developer ? S.upper(S.cleanDev(showGame.developer)) : ""
 
-    Rectangle {
-        x: 1160 * attract.u
-        y: 690 * attract.u
-        width: 650 * attract.u
-        height: 320 * attract.u
-        radius: 26 * attract.u
-        color: Qt.rgba(0, 0, 0, 0.8)
-        border.width: Math.max(1, Math.round(2 * attract.u))
-        border.color: S.panelLine
+    // stepped plate that bleeds off the bottom-right corner: lower part under "made by",
+    // taller part under the QR, with a rounded notch where they meet
+    Canvas {
+        id: plate
+        anchors.fill: parent
+        renderStrategy: Canvas.Cooperative
+        property real k: attract.u
+        onKChanged: requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d"), s = attract.u;
+            var W = width, H = height;
+            var L = 1142 * s, N = 1470 * s, lowTop = 832 * s, upTop = 678 * s, R = 36 * s;
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = Qt.rgba(0, 0, 0, 0.9);
+            ctx.beginPath();
+            ctx.moveTo(L, H);
+            ctx.lineTo(L, lowTop + R);
+            ctx.arcTo(L, lowTop, L + R, lowTop, R);
+            ctx.lineTo(N - R, lowTop);
+            ctx.arcTo(N, lowTop, N, lowTop - R, R);
+            ctx.lineTo(N, upTop + R);
+            ctx.arcTo(N, upTop, N + R, upTop, R);
+            ctx.lineTo(W, upTop);
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+        }
     }
     Column {
         visible: attract.devName !== ""
         x: 1197 * attract.u
         y: 870 * attract.u
-        width: 290 * attract.u
+        width: 255 * attract.u
         spacing: 4 * attract.u
         Text {
             text: "MADE BY"
@@ -194,7 +214,7 @@ Item {
     }
     Rectangle {
         visible: attract.qrSrc !== ""
-        x: 1508 * attract.u
+        x: parent.width - 332 * attract.u
         y: 714 * attract.u
         width: 266 * attract.u
         height: 266 * attract.u
