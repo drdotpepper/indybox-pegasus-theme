@@ -145,9 +145,19 @@ Item {
     }
 
     // ---- made by + QR (bottom right) ----
-    readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr"))
+    readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr")) || "assets/qr-placeholder.png"
     readonly property string devName: showGame && showGame.developer ? S.upper(S.cleanDev(showGame.developer)) : ""
 
+    Rectangle {
+        x: 1160 * attract.u
+        y: 690 * attract.u
+        width: 650 * attract.u
+        height: 320 * attract.u
+        radius: 26 * attract.u
+        color: Qt.rgba(0, 0, 0, 0.8)
+        border.width: Math.max(1, Math.round(2 * attract.u))
+        border.color: S.panelLine
+    }
     Column {
         visible: attract.devName !== ""
         x: 1197 * attract.u
@@ -213,8 +223,8 @@ Item {
         SequentialAnimation on opacity {
             running: attract.active
             loops: Animation.Infinite
-            NumberAnimation { to: 0.15; duration: 650 }
-            NumberAnimation { to: 1.0;  duration: 650 }
+            NumberAnimation { to: 0.15; duration: 1500 }
+            NumberAnimation { to: 1.0;  duration: 1500 }
         }
     }
 }
