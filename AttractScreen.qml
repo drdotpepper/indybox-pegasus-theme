@@ -165,44 +165,50 @@ Item {
         color: "#000000"
     }
 
-    Column {
+    // "made by" sits centred in the lower block (48 design units of padding each side)
+    Item {
+        x: 1142 * attract.u
+        y: 832 * attract.u
+        width: 328 * attract.u
+        height: (attract.height / attract.u - 832) * attract.u
         visible: attract.devName !== ""
-        x: 1197 * attract.u
-        y: 870 * attract.u
-        width: 255 * attract.u
-        spacing: 4 * attract.u
-        Text {
-            text: "MADE BY"
-            color: S.muted
-            font.family: attract.fonts.pixel
-            font.pixelSize: 24 * attract.u
-            font.letterSpacing: 1 * attract.u
-        }
-        Text {
-            width: parent.width
-            text: attract.devName
-            color: S.fg
-            font.family: attract.fonts.display
-            font.italic: true
-            font.pixelSize: 38 * attract.u
-            fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 20 * attract.u
-            elide: Text.ElideRight
-        }
-        Text {
-            width: parent.width
-            text: S.extra(attract.showGame, "url")
-            visible: text !== ""
-            color: S.muted
-            font.family: attract.fonts.pixel
-            font.pixelSize: 20 * attract.u
-            elide: Text.ElideRight
+        Column {
+            anchors.centerIn: parent
+            width: 232 * attract.u
+            spacing: 6 * attract.u
+            Text {
+                text: "MADE BY"
+                color: S.muted
+                font.family: attract.fonts.pixel
+                font.pixelSize: 24 * attract.u
+                font.letterSpacing: 1 * attract.u
+            }
+            Text {
+                width: parent.width
+                text: attract.devName
+                color: S.fg
+                font.family: attract.fonts.display
+                font.italic: true
+                font.pixelSize: 38 * attract.u
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20 * attract.u
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                text: S.extra(attract.showGame, "url")
+                visible: text !== ""
+                color: S.muted
+                font.family: attract.fonts.pixel
+                font.pixelSize: 20 * attract.u
+                elide: Text.ElideRight
+            }
         }
     }
     Rectangle {
         visible: attract.qrSrc !== ""
-        x: parent.width - 332 * attract.u
-        y: 714 * attract.u
+        x: 1470 * attract.u + (attract.width - 1470 * attract.u - width) / 2
+        y: 678 * attract.u + (attract.height - 678 * attract.u - height) / 2
         width: 266 * attract.u
         height: 266 * attract.u
         color: "#ffffff"
@@ -219,8 +225,7 @@ Item {
     Text {
         id: prompt
         x: 196 * attract.u
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 120 * attract.u
+        y: attract.height - (attract.height - 832 * attract.u) / 2 - height / 2
         text: "FREE PLAY  -  PUSH ANY BUTTON"
         color: S.fg
         font.family: attract.fonts.pixel
