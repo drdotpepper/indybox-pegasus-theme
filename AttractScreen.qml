@@ -153,6 +153,8 @@ Item {
     readonly property real blockX: width - 2 * pad - qrSize          // left edge of the QR block
     readonly property real blockY: height - 2 * pad - qrSize         // top edge of the QR block
     readonly property real textW: 232 * u
+    // show just the site name: https://www.example.com/page -> example.com
+    function domain(u) { return ("" + u).replace(/^[a-z]+:\/\//i, "").replace(/^www\./i, "").split("/")[0]; }
     readonly property real lowerX: blockX - textW - 2 * pad          // left edge of the "made by" block
     readonly property real lowerY: height - 2 * pad - madeBy.height  // top edge of the "made by" block
     readonly property string qrSrc: S.fileUrl(S.extra(showGame, "qr")) || "assets/qr-placeholder.png"
@@ -189,18 +191,21 @@ Item {
         }
         Text {
             width: parent.width
+            height: 90 * attract.u
+            verticalAlignment: Text.AlignVCenter
             text: attract.devName
             color: S.fg
             font.family: attract.fonts.display
             font.italic: true
             font.pixelSize: 38 * attract.u
-            fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 20 * attract.u
-            elide: Text.ElideRight
+            lineHeight: 0.95
+            wrapMode: Text.WordWrap
+            fontSizeMode: Text.Fit
+            minimumPixelSize: 18 * attract.u
         }
         Text {
             width: parent.width
-            text: S.extra(attract.showGame, "url")
+            text: attract.domain(S.extra(attract.showGame, "url"))
             visible: text !== ""
             color: S.muted
             font.family: attract.fonts.pixel
